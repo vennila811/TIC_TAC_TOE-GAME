@@ -1,0 +1,148 @@
+import random
+import time
+import os
+import re
+import math
+
+# Initialize the board
+board = [" " for _ in range(9)]
+
+def clear_screen():
+    os.system('cls' if os.name == 'nt' else 'clear')
+
+def display_board():
+    clear_screen()
+    print()
+    print(f" {board[0]} | {board[1]} | {board[2]} ")
+    print("---|---|---")
+    print(f" {board[3]} | {board[4]} | {board[5]} ")
+    print("---|---|---")
+    print(f" {board[6]} | {board[7]} | {board[8]} ")
+    print()
+
+def is_winner(player):
+    win_patterns = [
+        [0,1,2], [3,4,5], [6,7,8],  # rows
+        [0,3,6], [1,4,7], [2,5,8],  # columns
+        [0,4,8], [2,4,6]            # diagonals
+    ]
+    return any(all(board[i] == player for i in pattern) for pattern in win_patterns)
+
+def is_draw():
+    return all(space != " " for space in board)
+
+def get_player_move(player):
+    while True:
+        move = input(f"Player {player}, enter your move (1-9): ")
+        if re.fullmatch(r"[1-9]", move):
+            move = int(move) - 1
+            if board[move] == " ":
+                return move
+            else:
+                print("That position is already taken. Try again.")
+        else:
+            print("Invalid input. Enter a number between 1 and 9.")
+
+def get_ai_move(ai, human):
+    # Try to win
+    for i in range(9):
+        if board[i] == " ":
+            board[i] = ai
+            if is_winner(ai):
+                board[i] = " "
+                return i
+            board[i] = " "
+
+    # Try to block the human
+    for i in range(9):
+        if board[i] == " ":
+            board[i] = human
+            if is_winner(human):
+                board[i] = " "
+                return i
+            board[i] = " "
+
+    # Else, choose random
+    empty = [i for i in range(9) if board[i] == " "]
+    return random.choice(empty)
+
+def play_vs_ai():
+    clear_screen()
+    print("🎮 You chose AI Opponent Mode.")
+    player = ""
+    while player not in ["X", "O"]:
+        player = input("Do you want to be X or O? ").upper()
+    
+    human = player
+    ai = "O" if human == "X" else "X"
+    current_player = "X"  # X always starts
+
+    print(f"You are {human}, AI is {ai}.")
+    time.sleep(1)
+
+    while True:
+        display_board()
+        if current_player == human:
+            move = get_player_move(human)
+        else:
+            print("AI is thinking...")
+            time.sleep(1)
+            move = get_ai_move(ai, human)
+
+        board[move] = current_player
+
+        if is_winner(current_player):
+            display_board()
+            if current_player == human:
+                print("🎉 You win!")
+            else:
+                print("💻 AI wins!")
+            break
+        elif is_draw():
+            display_board()
+            print("It's a draw!")
+            break
+
+        current_player = ai if current_player == human else human
+
+def play_two_player():
+    clear_screen()
+    print("🎮 You chose 2-Player Mode.")
+    players = ["X", "O"]
+    current_player_index = 0
+
+    time.sleep(1)
+
+    while True:
+        display_board()
+        move = get_player_move(players[current_player_index])
+        board[move] = players[current_player_index]
+
+        if is_winner(players[current_player_index]):
+            display_board()
+            print(f"🏆 Player {players[current_player_index]} wins!")
+            break
+        elif is_draw():
+            display_board()
+            print("It's a draw!")
+            break
+
+        current_player_index = 1 - current_player_index
+
+def play_game():
+    clear_screen()
+    print("=== Welcome to Tic-Tac-Toe ===")
+    print("1. Play vs AI")
+    print("2. 2-Player Local Multiplayer")
+
+    choice = ""
+    while choice not in ["1", "2"]:
+        choice = input("Choose mode (1 or 2): ")
+
+    if choice == "1":
+        play_vs_ai()
+    else:
+        play_two_player()
+
+# Start the game
+play_game()
